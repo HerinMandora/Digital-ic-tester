@@ -1,4 +1,8 @@
-# Auto-Detecting Digital IC Tester Using STM32F446RE
+# Digital IC Tester — STM32F446RE
+
+Academic project · Microcontrollers and Interfacing (MCI) · Nirma University
+
+[Download source ZIP](https://github.com/HerinMandora/Digital-ic-tester/archive/refs/heads/main.zip) · [Watch hardware demonstration](Digital_IC_Tester.mp4)
 
 An STM32F446RE-based digital IC tester that automatically identifies common 74HC-series logic ICs by applying their truth-table input combinations and checking the resulting outputs.
 
@@ -138,40 +142,64 @@ Used for core tester operations including:
 
 The project uses direct STM32 register access for GPIO and I²C rather than relying on the STM32 HAL peripheral drivers.
 
-## Project Structure
+## Repository layout
 
 ```text
-Digital_ic_Tester/
-├── Core/
-│   ├── Inc/
-│   ├── Src/
-│   └── Startup/
-├── Drivers/
-│   └── CMSIS/
-├── Hardware/
-├── Documentation/
-├── README.md
-└── .gitignore
+Core/Inc/       Application headers
+Core/Src/       C firmware and ARM Thumb assembly test routines
+Core/Startup/   Cortex-M4 startup code
+Drivers/CMSIS/  Device and core headers
+Makefile        Standalone GNU Arm build
+*.ioc           CubeMX configuration reference
+.project        CubeIDE project metadata
+.cproject       CubeIDE build configuration
+STM32F446RETX_FLASH.ld  Flash linker script
+Digital_IC_Tester.mp4   Original hardware demonstration
 ```
 
-## Development Environment
+## Getting started
 
-- STM32CubeIDE
-- STM32F446RE
-- ARM GNU Toolchain
-- C
-- ARM Assembly
-- CMSIS
-- SSD1306 OLED
+Clone the repository (or use the source ZIP link above and extract it):
 
-## Build and Flash
+```sh
+git clone https://github.com/HerinMandora/Digital-ic-tester.git
+cd Digital-ic-tester
+```
 
-1. Open the project in STM32CubeIDE.
-2. Build the project.
-3. Connect the STM32 Nucleo board.
-4. Flash the firmware.
-5. Insert a supported IC into the ZIF socket.
-6. Select **AUTO DETECT** from the menu.
+### Option A — STM32CubeIDE (recommended)
+
+1. Install [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html).
+2. Open a workspace and choose **File → Import → General → Existing Projects into Workspace**.
+3. Select the extracted or cloned repository root and import `DigitalIC_Tester`.
+4. Select the Debug configuration and build the project (Project → Build Project).
+5. Connect the Nucleo-F446RE via its ST-LINK USB port and select Run or Debug to program it.
+
+Import the existing project rather than generating a new one from the `.ioc` file. CubeMX regeneration may overwrite custom register-level code or introduce HAL dependencies. CMSIS headers are included; the firmware does not require STM32 HAL peripheral drivers.
+
+### Option B — GNU Arm command line
+
+Install GNU Make, the Arm GNU embedded toolchain (`arm-none-eabi-gcc`, `objcopy`, `size`, with newlib/nano specs), and optionally `st-flash` from stlink-tools. Use a POSIX-compatible shell (Linux or WSL with suitable USB access for flashing).
+
+```sh
+make
+make flash
+```
+
+Build artifacts are generated in `build/`: `DigitalIC_Tester.elf`, `.hex` and `.bin`. Alternatively, program the HEX file using STM32CubeProgrammer over ST-LINK. The binary flash base is `0x08000000`. Run `make clean` to remove generated outputs.
+
+### Operating the tester
+
+1. Assemble the circuit using the pin tables above. Use a common ground and 3.3 V logic.
+2. With power disconnected, insert a supported DIP-14 IC in the correct orientation.
+3. Power the board and select **AUTO DETECT** using the push buttons.
+4. Observe the detected IC and PASS/FAIL indication on the OLED and LEDs. Disconnect power before changing ICs.
+
+### Troubleshooting
+
+- Build errors: verify that the full repository was extracted, including hidden CubeIDE metadata and CMSIS headers.
+- ST-LINK not detected: check the USB data cable, drivers and target connection.
+- Blank OLED: check power, common ground, PB8/PB9 wiring and module I²C compatibility.
+- Unexpected detection: verify IC type, orientation, wiring and supply voltage; repeat with a known-good supported IC.
 
 ## Hardware Notes
 
@@ -179,6 +207,12 @@ Digital_ic_Tester/
 - Check IC orientation before inserting it into the ZIF socket.
 - Ensure the supply and ground connections are correct.
 - Use the recommended series resistors between the STM32 GPIO pins and the ZIF socket.
+
+Use series resistors on socket signal lines to limit contention current during candidate testing. Use suitable LED current-limiting resistors, I²C pull-ups to 3.3 V if not already present on the module, and a suitable driver for the buzzer if its current exceeds GPIO ratings. Place the decoupling capacitor across IC supply and ground.
+
+## Limitations
+
+This is an educational prototype, not a production IC qualification instrument. Detection uses best-match scoring with a majority threshold, so PASS is not proof that every gate is fault-free. Unsupported or damaged ICs may be misidentified. Do not connect 5 V signals or unsupported devices. Dedicated protection and per-gate diagnostics are future improvements.
 
 ## Future Improvements
 
@@ -196,6 +230,6 @@ Digital_ic_Tester/
 ▶️ Watch the Digital IC Tester Demo : https://github.com/HerinMandora/Digital-ic-tester/blob/main/Digital_IC_Tester.mp4
 
 
-## License
+## Usage and attribution
 
-This project is intended for educational and experimental use.
+Educational and experimental project. No explicit license for the original application code has been selected; contact the author for redistribution or other permissions. Bundled third-party components retain their respective license notices.
