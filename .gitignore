@@ -1,0 +1,19 @@
+# Build outputs
+/build/
+/Debug/
+/Release/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.su
+*.cyclo
+# Local workspace and OS files
+.metadata/
+.settings/
+*.launch
+.DS_Store
+Thumbs.db
