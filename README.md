@@ -2,9 +2,29 @@
 
 Academic project · Microcontrollers and Interfacing (MCI) · Nirma University
 
-[Download source ZIP](https://github.com/HerinMandora/Digital-ic-tester/archive/refs/heads/main.zip) · [Watch hardware demonstration](Digital_IC_Tester.mp4)
+[Download source ZIP](https://github.com/HerinMandora/Digital-ic-tester/archive/refs/heads/main.zip) · [Watch hardware demonstration](media/hardware-demo.mp4) · [Hardware setup](#hardware) · [Build instructions](#getting-started)
 
 An STM32F446RE-based digital IC tester that automatically identifies common 74HC-series logic ICs by applying their truth-table input combinations and checking the resulting outputs.
+
+## Prototype and demonstration
+
+<p align="center">
+  <img src="media/photos/01-prototype.jpg" width="360" alt="STM32 digital IC tester breadboard prototype">
+  <img src="media/photos/04-and-pass.jpg" width="360" alt="OLED showing 74HC08 AND PASS">
+</p>
+
+[Watch the hardware demonstration (MP4)](media/hardware-demo.mp4) · [Full photo gallery](media/README.md)
+
+## Observed prototype results
+
+| Test | Displayed result | Evidence |
+|---|---|---|
+| 74HC04 NOT | PASS | [Photo](media/photos/03-not-pass.jpg) |
+| 74HC08 AND | PASS | [Photo](media/photos/04-and-pass.jpg) |
+| 74HC32 OR | PASS | [Photo](media/photos/05-or-pass.jpg) |
+| Unknown IC / empty socket indication | FAIL | [Photo](media/photos/06-unknown-fail.jpg) |
+
+These photographs document the displayed results, not exhaustive validation of all supported devices.
 
 ## Supported ICs
 
@@ -113,6 +133,27 @@ The output being tested is given a weak pull-down while sampling. This helps pre
 | XOR | `0110` |
 | NOT | `10` |
 
+## Firmware architecture
+
+```mermaid
+flowchart TD
+    A[Push-button menu] --> B[Application control in C]
+    B --> C[ARM Assembly detection routines]
+    C --> D[Register-level GPIO and ZIF socket]
+    D --> C
+    C --> B
+    B --> E[I2C OLED display]
+    C --> F[LED and buzzer feedback]
+```
+
+| Module | Responsibility |
+|---|---|
+| [main.c](Core/Src/main.c) | Application initialization and menu |
+| [ic_tester.s](Core/Src/ic_tester.s) | Detection and GPIO routines |
+| [Gate routines](Core/Src/) | Logic-specific tests |
+| [i2c1_reg.c](Core/Src/i2c1_reg.c) | Register-level I2C |
+| [oled.c](Core/Src/oled.c) | Display interface |
+
 ## Software
 
 The firmware is written using C and ARM Assembly.
@@ -154,7 +195,9 @@ Makefile        Standalone GNU Arm build
 .project        CubeIDE project metadata
 .cproject       CubeIDE build configuration
 STM32F446RETX_FLASH.ld  Flash linker script
-Digital_IC_Tester.mp4   Original hardware demonstration
+media/photos/   Prototype and test-result photographs
+media/hardware-demo.mp4  Hardware demonstration
+media/README.md  Full photo gallery
 ```
 
 ## Getting started
@@ -223,11 +266,6 @@ This is an educational prototype, not a production IC qualification instrument. 
 - Larger IC database
 - Dedicated PCB
 - Improved hardware protection
-
-
-## Demo
-
-▶️ Watch the Digital IC Tester Demo : https://github.com/HerinMandora/Digital-ic-tester/blob/main/Digital_IC_Tester.mp4
 
 
 ## Usage and attribution
